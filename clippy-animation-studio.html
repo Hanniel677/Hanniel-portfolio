@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Clippy Animation Studio</title>
+  <style>
+    :root { --gray:#c0c0c0; --light:#fff; --mid:#dfdfdf; --dark:#808080; --deep:#404040; --navy:#000080; --teal:#008080; --ink:#111; --desk:#087b83; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100%; }
+    body { padding:10px; background:var(--desk); color:var(--ink); font:13px Tahoma,"MS Sans Serif",Arial,sans-serif; }
+    button,input,select { font:inherit; color:inherit; }
+    button { cursor:pointer; }
+    button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:1px dotted #000; outline-offset:-4px; }
+    .window { width:min(1600px,100%); height:calc(100vh - 20px); min-height:650px; margin:0 auto; display:flex; flex-direction:column; background:var(--gray); border:2px outset var(--mid); box-shadow:2px 2px 0 #0007; }
+    .titlebar { height:28px; flex:none; display:flex; align-items:center; gap:7px; padding:3px 5px; color:#fff; background:linear-gradient(90deg,#000080,#1084d0); font-weight:bold; letter-spacing:.1px; }
+    .app-icon { width:17px; height:17px; display:grid; place-items:center; color:#fff; background:#008080; border:1px solid #fff; font-size:12px; }
+    .titlebar-spacer { flex:1; }
+    .window-btn { width:20px; height:19px; padding:0; background:var(--gray); border:2px outset var(--mid); font:bold 14px Arial; line-height:13px; }
+    .menubar { min-height:25px; padding:1px 5px; display:flex; align-items:center; gap:2px; border-bottom:1px solid var(--dark); }
+    .menu { position:relative; }
+    .menu summary { list-style:none; cursor:pointer; padding:4px 8px; }
+    .menu summary::-webkit-details-marker { display:none; }
+    .menu[open] summary,.menu summary:hover { background:var(--navy); color:white; }
+    .menu-items { position:absolute; z-index:15; top:100%; left:0; min-width:210px; padding:3px; background:var(--gray); border:2px outset var(--mid); box-shadow:2px 2px 4px #0005; }
+    .menu-items button { display:block; width:100%; padding:6px 22px; border:0; background:transparent; text-align:left; white-space:nowrap; }
+    .menu-items button:hover { background:var(--navy); color:white; }
+    .menu-sep { height:1px; margin:3px 4px; background:var(--dark); border-bottom:1px solid var(--light); }
+    .toolbar { min-height:46px; display:flex; align-items:center; gap:5px; padding:5px 8px; border-top:1px solid var(--light); border-bottom:2px groove var(--mid); }
+    .tool { min-width:58px; height:34px; display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:3px 8px; background:var(--gray); border:2px outset var(--mid); }
+    .tool:active,.tool.pressed { border-style:inset; }
+    .tool-icon { font-size:16px; line-height:1; }
+    .toolbar-divider { width:2px; height:30px; margin:0 4px; border-left:1px solid var(--dark); border-right:1px solid var(--light); }
+    .toolbar-spacer { flex:1; }
+    .toolbar-hint { color:#444; font-size:11px; }
+    .workspace { flex:1; min-height:0; display:grid; grid-template-columns:165px minmax(250px,310px) minmax(0,1fr); border-top:1px solid var(--light); }
+    .sidebar,.library { min-height:0; padding:9px; overflow:auto; background:#d4d0c8; border-right:2px groove var(--mid); }
+    .group-label { margin:1px 0 7px; color:#444; font-size:11px; font-weight:bold; letter-spacing:.4px; text-transform:uppercase; }
+    .category-list { display:grid; gap:3px; }
+    .category { display:flex; align-items:center; justify-content:space-between; width:100%; padding:6px 7px; border:1px solid transparent; background:transparent; text-align:left; }
+    .category:hover { border-color:#888; background:#e5e5e5; }
+    .category.active { border:1px solid #7b7b7b; background:#fff; box-shadow:inset 1px 1px #bbb; font-weight:bold; }
+    .count { color:#555; font-size:11px; }
+    .source-box { margin-top:18px; padding:8px; border:2px inset var(--mid); background:#ededed; color:#454545; font-size:11px; line-height:1.45; }
+    .source-box a { color:var(--navy); }
+    .library { display:flex; flex-direction:column; gap:8px; background:#ece9d8; }
+    .search-label { font-weight:bold; }
+    .search { width:100%; height:27px; padding:4px 7px; background:#fff; border:2px inset var(--mid); }
+    .list-heading { display:flex; align-items:center; justify-content:space-between; color:#444; font-size:11px; }
+    .animation-list { min-height:0; flex:1; overflow:auto; padding:2px; }
+    .animation-card { width:100%; min-height:64px; display:flex; align-items:center; gap:9px; margin:0 0 5px; padding:5px; background:#dedbd0; border:2px outset #f7f5ed; text-align:left; }
+    .animation-card:hover { background:#eee; }
+    .animation-card.selected { background:#fff; border:2px inset var(--mid); }
+    .thumb { position:relative; width:65px; height:49px; flex:none; overflow:hidden; display:grid; place-items:center; background-color:#fff; background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%); background-size:12px 12px; background-position:0 0,0 6px,6px -6px,-6px 0; border:1px solid #777; }
+    .thumb canvas { width:100%; height:100%; object-fit:contain; }
+    .thumb .hover-webp { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#fff; }
+    .card-copy { min-width:0; display:grid; gap:4px; }
+    .card-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:bold; }
+    .card-meta { color:#555; font-size:11px; }
+    .empty-list { padding:20px 7px; color:#555; }
+    .preview-pane { min-width:0; min-height:0; display:flex; flex-direction:column; padding:10px; overflow:auto; background:#c0c0c0; }
+    .preview-heading { min-height:39px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .preview-name { margin:0; font-size:17px; }
+    .preview-subtitle { margin-top:4px; color:#555; font-size:11px; }
+    .badge { padding:4px 7px; border:1px solid #777; background:#e7e4d9; font-size:11px; white-space:nowrap; }
+    .preview-stage { min-height:290px; flex:1; display:grid; place-items:center; overflow:hidden; background:#d8d8d8; border:2px inset var(--mid); }
+    .preview-stage.checkerboard { background-color:#fff; background-image:linear-gradient(45deg,#d5d5d5 25%,transparent 25%),linear-gradient(-45deg,#d5d5d5 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d5d5d5 75%),linear-gradient(-45deg,transparent 75%,#d5d5d5 75%); background-size:28px 28px; background-position:0 0,0 14px,14px -14px,-14px 0; }
+    .preview-stage.transparent { background-color:transparent; }
+    .preview-stage canvas { display:block; width:min(496px,85%); height:auto; max-height:100%; image-rendering:auto; }
+    .transport { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 0; }
+    .classic-button { min-height:28px; padding:4px 11px; border:2px outset var(--mid); background:var(--gray); }
+    .classic-button:active { border-style:inset; }
+    .classic-button.primary { min-width:90px; font-weight:bold; }
+    .control-spacer { flex:1; }
+    .transport-status { min-width:115px; color:#444; text-align:right; font-size:11px; }
+    .options-row { display:flex; flex-wrap:wrap; align-items:center; gap:13px; padding:5px 7px; border:2px inset var(--mid); background:#d7d4c9; }
+    .options-row label { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+    .options-row select { height:23px; padding:1px 20px 1px 5px; border:2px inset var(--mid); background:#fff; }
+    input[type=checkbox] { accent-color:var(--navy); }
+    .lower-grid { display:grid; grid-template-columns:minmax(220px,1fr) minmax(280px,1fr); gap:8px; margin-top:8px; }
+    .panel { min-width:0; padding:8px; background:#dedbd0; border:2px groove var(--mid); }
+    .panel-title { margin:0 0 7px; font-size:12px; }
+    .metadata { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:11px; }
+    .metadata div { min-width:0; }
+    .metadata dt { display:inline; color:#555; }
+    .metadata dd { display:inline; margin:0; font-weight:bold; overflow-wrap:anywhere; }
+    .timing-details { margin-top:8px; font-size:11px; }
+    .timing-details summary { cursor:pointer; }
+    .timing-list { max-height:70px; overflow:auto; margin:6px 0 0; padding:6px; border:1px inset var(--mid); background:#fff; color:#444; line-height:1.6; }
+    .export-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+    .export-grid button { min-height:31px; padding:5px 7px; border:2px outset var(--mid); background:var(--gray); text-align:left; }
+    .export-grid button:hover { background:#eee; }
+    .copy-row { display:flex; gap:5px; margin-top:6px; }
+    .copy-row button { flex:1; min-height:28px; border:2px outset var(--mid); background:var(--gray); }
+    .statusbar { min-height:25px; flex:none; display:flex; align-items:center; gap:5px; padding:3px 6px; border-top:2px groove var(--mid); color:#333; font-size:11px; }
+    .status-cell { min-width:110px; padding:3px 7px; border:1px inset var(--mid); }
+    .status-wide { flex:1; }
+    .rights-note { margin-left:auto; color:#555; text-align:right; }
+    dialog { width:min(510px,calc(100% - 30px)); padding:0; background:var(--gray); border:2px outset var(--mid); box-shadow:4px 4px 12px #0007; }
+    dialog::backdrop { background:#0006; }
+    .dialog-title { display:flex; align-items:center; justify-content:space-between; padding:5px 7px; color:#fff; background:var(--navy); font-weight:bold; }
+    .dialog-content { padding:15px; line-height:1.55; }
+    .dialog-content a { color:var(--navy); }
+    .dialog-actions { display:flex; justify-content:flex-end; padding:0 15px 14px; }
+    .noscript { padding:12px; background:#fff2cc; border:1px solid #b9902e; }
+    @media (max-width:1000px) { body { padding:0; }.window { width:100%; height:auto; min-height:100vh; border:0; }.workspace { grid-template-columns:150px minmax(220px,280px) minmax(0,1fr); min-height:calc(100vh - 125px); }.lower-grid { grid-template-columns:1fr; }.toolbar-hint { display:none; } }
+    @media (max-width:760px) { body { overflow:auto; }.window { min-height:100vh; }.workspace { display:grid; grid-template-columns:130px minmax(0,1fr); min-height:0; }.sidebar { grid-column:1; grid-row:1 / span 2; }.library { grid-column:2; grid-row:1; min-height:320px; max-height:420px; border-right:0; border-bottom:2px groove var(--mid); }.preview-pane { grid-column:1 / -1; grid-row:2; min-height:700px; }.source-box { display:none; }.toolbar { flex-wrap:wrap; }.toolbar-hint { display:none; }.rights-note { display:none; } }
+    @media (max-width:480px) { .workspace { grid-template-columns:1fr; }.sidebar { grid-column:1; grid-row:1; border-right:0; border-bottom:2px groove var(--mid); }.category-list { grid-template-columns:repeat(2,minmax(0,1fr)); }.library { grid-column:1; grid-row:2; min-height:270px; max-height:320px; }.preview-pane { grid-column:1; grid-row:3; min-height:720px; }.tool { min-width:42px; }.tool .tool-label { display:none; }.window-btn { width:19px; }.preview-stage { min-height:250px; }.lower-grid { grid-template-columns:1fr; }.transport-status { width:100%; text-align:left; }.status-wide { min-width:0; } }
+  </style>
+</head>
+<body>
+  <main class="window" aria-label="Clippy Animation Studio application">
+    <header class="titlebar"><span class="app-icon" aria-hidden="true">C</span><span>Clippy Animation Studio</span><span class="titlebar-spacer"></span><button class="window-btn" type="button" aria-label="Minimize">_</button><button class="window-btn" type="button" aria-label="Maximize">□</button><button class="window-btn" type="button" aria-label="Close" onclick="location.href='/home'">×</button></header>
+    <nav class="menubar" aria-label="Application menu">
+      <details class="menu"><summary>File</summary><div class="menu-items"><button data-export="webp">Download animated WebP</button><button data-export="sheet">Download sprite sheet</button><button data-export="frames">Download frames as ZIP</button><button data-export="json">Download metadata JSON</button></div></details>
+      <details class="menu"><summary>Edit</summary><div class="menu-items"><button data-copy="name">Copy animation name</button><button data-copy="snippet">Copy integration snippet</button></div></details>
+      <details class="menu"><summary>View</summary><div class="menu-items"><button id="menu-play">Play selected animation</button><button id="menu-restart">Restart selected animation</button><button id="menu-checker">Toggle checkerboard</button></div></details>
+      <details class="menu"><summary>Help</summary><div class="menu-items"><button id="about-button">About source and rights</button></div></details>
+    </nav>
+    <div class="toolbar" role="toolbar" aria-label="Studio toolbar">
+      <button class="tool" id="toolbar-play" type="button"><span class="tool-icon">▶</span><span class="tool-label">Play</span></button>
+      <button class="tool" id="toolbar-pause" type="button"><span class="tool-icon">Ⅱ</span><span class="tool-label">Pause</span></button>
+      <button class="tool" id="toolbar-restart" type="button"><span class="tool-icon">↺</span><span class="tool-label">Restart</span></button>
+      <span class="toolbar-divider" aria-hidden="true"></span>
+      <button class="tool" data-export="webp" type="button"><span class="tool-icon">⬇</span><span class="tool-label">Export</span></button>
+      <button class="tool" data-copy="snippet" type="button"><span class="tool-icon">▣</span><span class="tool-label">Copy snippet</span></button>
+      <span class="toolbar-spacer"></span><span class="toolbar-hint">ACS FRAME PLAYER · ORIGINAL TIMING</span>
+    </div>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Animation categories">
+        <h2 class="group-label">Animation folders</h2>
+        <nav class="category-list" id="categories"></nav>
+        <div class="source-box">Source frames and timing are from Microsoft Agent <b>CLIPPIT.ACS</b> via the linked extraction project.<br><br><a href="https://github.com/Dimava/codex-clippy" target="_blank" rel="noreferrer">Open source repository ↗</a></div>
+      </aside>
+      <section class="library" aria-label="Animation library">
+        <label class="search-label" for="search">Find an animation</label>
+        <input class="search" id="search" type="search" placeholder="Type a name…" autocomplete="off">
+        <div class="list-heading"><span id="list-title">All animations</span><span id="result-count">25 items</span></div>
+        <div class="animation-list" id="animation-list" role="listbox" aria-label="Available animations"></div>
+      </section>
+      <section class="preview-pane" aria-label="Selected animation preview">
+        <div class="preview-heading"><div><h1 class="preview-name" id="preview-name">Loading animation library…</h1><div class="preview-subtitle" id="preview-subtitle">Original Microsoft Agent frames</div></div><span class="badge" id="category-badge">—</span></div>
+        <div class="preview-stage checkerboard" id="preview-stage"><canvas id="preview-canvas" width="124" height="93" role="img" aria-label="Animation preview"></canvas></div>
+        <div class="transport" aria-label="Playback controls">
+          <button class="classic-button primary" id="play-button" type="button">▶ Play</button><button class="classic-button" id="pause-button" type="button">Ⅱ Pause</button><button class="classic-button" id="restart-button" type="button">↺ Restart</button>
+          <span class="control-spacer"></span><span class="transport-status" id="playback-status" aria-live="polite">Ready</span>
+        </div>
+        <div class="options-row">
+          <label><input id="loop-toggle" type="checkbox"> Loop</label>
+          <label for="speed-select">Speed</label><select id="speed-select" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+          <label><input id="transparent-toggle" type="checkbox"> Transparent</label>
+          <label><input id="checker-toggle" type="checkbox" checked> Checkerboard</label>
+        </div>
+        <div class="lower-grid">
+          <section class="panel" aria-labelledby="metadata-heading"><h2 class="panel-title" id="metadata-heading">Animation properties</h2><dl class="metadata">
+            <div><dt>Duration: </dt><dd id="meta-duration">—</dd></div><div><dt>Frames: </dt><dd id="meta-frames">—</dd></div>
+            <div><dt>Frame size: </dt><dd id="meta-size">—</dd></div><div><dt>Average rate: </dt><dd id="meta-fps">—</dd></div>
+            <div><dt>Loop default: </dt><dd id="meta-loop">—</dd></div><div><dt>Current frame: </dt><dd id="meta-current">—</dd></div>
+          </dl><details class="timing-details"><summary>Original per-frame timing</summary><div class="timing-list" id="timing-list"></div></details></section>
+          <section class="panel" aria-labelledby="export-heading"><h2 class="panel-title" id="export-heading">Export selected animation</h2><div class="export-grid">
+            <button data-export="webp" type="button">↓ Animated WebP</button><button data-export="sheet" type="button">▦ Sprite sheet PNG</button><button data-export="frames" type="button">▤ Frames ZIP</button><button data-export="json" type="button">{} Metadata JSON</button>
+          </div><div class="copy-row"><button data-copy="name" type="button">Copy animation name</button><button data-copy="snippet" type="button">Copy HTML snippet</button></div></section>
+        </div>
+      </section>
+    </div>
+    <footer class="statusbar"><span class="status-cell" id="status-selection">No animation</span><span class="status-cell status-wide" id="status-message">Loading local animation manifest…</span><span class="rights-note">Microsoft character assets · source attribution in Help</span></footer>
+  </main>
+  <dialog id="about-dialog"><div class="dialog-title"><span>About Clippy Animation Studio</span><button class="window-btn" id="dialog-close" type="button" aria-label="Close dialog">×</button></div><div class="dialog-content"><p>This gallery uses original animation frames, order, and frame durations extracted from Microsoft Agent <code>CLIPPIT.ACS</code>. The extracted WebP files and sprite sheets come from <a href="https://github.com/Dimava/codex-clippy" target="_blank" rel="noreferrer">Dimava/codex-clippy</a>.</p><p><b>Rights note:</b> The source repository says its derived Microsoft character assets are not licensed for redistribution by that repository. Confirm you have the rights needed before publishing or redistributing these assets.</p></div><div class="dialog-actions"><button class="classic-button" id="dialog-ok" type="button">OK</button></div></dialog>
+  <noscript><p class="noscript">This animation library needs JavaScript to play the original frames and generate exports.</p></noscript>
+  <script src="animations%20and%20assets/clippy/manifest.js"></script>
+  <script>
+  (()=>{
+    const manifest=window.CLIPPY_MANIFEST;
+    const root=new URL('animations and assets/clippy/',document.baseURI);
+    const categoryOrder=['Idle','Reactions','System activity','Gestures','Appearance','Utility'];
+    const animations=(manifest?.animations||[]).slice().sort((a,b)=>categoryOrder.indexOf(a.category)-categoryOrder.indexOf(b.category)||a.source_index-b.source_index);
+    const byName=new Map(animations.map(item=>[item.name,item]));
+    const els={categories:document.querySelector('#categories'),list:document.querySelector('#animation-list'),search:document.querySelector('#search'),listTitle:document.querySelector('#list-title'),count:document.querySelector('#result-count'),name:document.querySelector('#preview-name'),subtitle:document.querySelector('#preview-subtitle'),badge:document.querySelector('#category-badge'),stage:document.querySelector('#preview-stage'),canvas:document.querySelector('#preview-canvas'),status:document.querySelector('#playback-status'),loop:document.querySelector('#loop-toggle'),speed:document.querySelector('#speed-select'),transparent:document.querySelector('#transparent-toggle'),checker:document.querySelector('#checker-toggle'),timings:document.querySelector('#timing-list')};
+    const ctx=els.canvas.getContext('2d');
+    const sheetCache=new Map();
+    let activeCategory='All animations',selected=null,playing=false,frameIndex=0,frameElapsed=0,lastTick=0,raf=0,speed=1,activeHover=null;
+    const assetUrl=(folder,file)=>new URL(folder+'/'+file,root).href;
+    function setMessage(message){document.querySelector('#status-message').textContent=message;}
+    function getSheet(entry){
+      if(sheetCache.has(entry.sheet_filename)) return sheetCache.get(entry.sheet_filename);
+      const promise=new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Could not load '+entry.sheet_filename));image.src=assetUrl('sheets',entry.sheet_filename);});
+      sheetCache.set(entry.sheet_filename,promise);return promise;
+    }
+    function drawFrame(){
+      if(!selected||!selected.sheet)return;
+      const w=selected.entry.frame_width,h=selected.entry.frame_height,columns=selected.entry.sheet_columns;
+      const sx=(frameIndex%columns)*w,sy=Math.floor(frameIndex/columns)*h;
+      ctx.clearRect(0,0,w,h);ctx.drawImage(selected.sheet,sx,sy,w,h,0,0,w,h);
+      document.querySelector('#meta-current').textContent=(frameIndex+1)+' / '+selected.entry.frame_count+' · '+selected.entry.durations_ms[frameIndex]+' ms';
+    }
+    function stopPlayback(){playing=false;lastTick=0;if(raf)cancelAnimationFrame(raf);raf=0;}
+    function setPlaying(value){
+      if(!selected)return;
+      if(value&&frameIndex>=selected.entry.frame_count-1&&!els.loop.checked){frameIndex=0;frameElapsed=0;drawFrame();}
+      playing=value;lastTick=0;if(raf)cancelAnimationFrame(raf);raf=0;
+      els.status.textContent=value?'Playing':'Paused';
+      if(value)raf=requestAnimationFrame(tick);
+    }
+    function tick(now){
+      if(!playing||!selected)return;
+      if(!lastTick)lastTick=now;
+      const delta=Math.min(100,now-lastTick);lastTick=now;frameElapsed+=delta*speed;
+      let changed=false;
+      while(frameElapsed>=selected.entry.durations_ms[frameIndex]){
+        frameElapsed-=selected.entry.durations_ms[frameIndex];
+        if(frameIndex<selected.entry.frame_count-1)frameIndex++;
+        else if(els.loop.checked)frameIndex=0;
+        else {frameElapsed=0;stopPlayback();els.status.textContent='Finished';break;}
+        changed=true;
+      }
+      if(changed)drawFrame();if(playing)raf=requestAnimationFrame(tick);
+    }
+    function setBackground(){els.stage.classList.toggle('transparent',els.transparent.checked);els.stage.classList.toggle('checkerboard',els.checker.checked);}
+    function updateTimingList(entry){els.timings.textContent=entry.durations_ms.map((ms,index)=>String(index+1).padStart(2,'0')+': '+ms+' ms').join('   ·   ');}
+    async function selectAnimation(entry){
+      if(!entry)return;
+      stopPlayback();if(activeHover){activeHover.remove();activeHover=null;}
+      selected={entry,sheet:null};frameIndex=0;frameElapsed=0;
+      els.name.textContent=entry.name;els.subtitle.textContent='Original ACS order '+String(entry.source_index).padStart(2,'0')+' · '+entry.asset_filename;els.badge.textContent=entry.category;
+      els.loop.checked=entry.default_loop;els.status.textContent='Loading frames…';
+      document.querySelectorAll('.animation-card').forEach(card=>{const active=card.dataset.name===entry.name;card.classList.toggle('selected',active);card.setAttribute('aria-selected',String(active));});
+      document.querySelector('#meta-duration').textContent=(entry.original_duration_ms/1000).toFixed(2)+' s';document.querySelector('#meta-frames').textContent=entry.frame_count;document.querySelector('#meta-size').textContent=entry.frame_width+' × '+entry.frame_height+' px';document.querySelector('#meta-fps').textContent=entry.average_fps+' fps';document.querySelector('#meta-loop').textContent=entry.default_loop?'Loop':'Once';document.querySelector('#meta-current').textContent='—';updateTimingList(entry);
+      document.querySelector('#status-selection').textContent=entry.name;
+      try{const sheet=await getSheet(entry);if(!selected||selected.entry!==entry)return;selected.sheet=sheet;drawFrame();setMessage('Original frame timings loaded.');setPlaying(true);}catch(error){els.status.textContent='Asset load error';setMessage(error.message);}
+    }
+    function renderCategories(){
+      const counts=new Map(categoryOrder.map(category=>[category,animations.filter(entry=>entry.category===category).length]));
+      const items=[['All animations',animations.length],...categoryOrder.map(category=>[category,counts.get(category)])];
+      els.categories.replaceChildren();
+      for(const [name,count] of items){const button=document.createElement('button');button.type='button';button.className='category'+(name===activeCategory?' active':'');button.innerHTML='<span></span><span class="count"></span>';button.firstElementChild.textContent=name;button.lastElementChild.textContent=count;button.addEventListener('click',()=>{activeCategory=name;renderCategories();renderList();document.querySelector('#list-title').textContent=name;});els.categories.append(button);}
+    }
+    function startCardPreview(card,entry){
+      if(entry===selected?.entry)return;
+      if(activeHover&&activeHover.parentElement)activeHover.remove();activeHover=null;
+      const image=new Image();image.className='hover-webp';image.alt='';image.src=assetUrl('webp',entry.asset_filename);card.querySelector('.thumb').append(image);activeHover=image;
+    }
+    function renderList(){
+      const query=els.search.value.trim().toLowerCase();
+      const visible=animations.filter(entry=>(activeCategory==='All animations'||entry.category===activeCategory)&&(entry.name.toLowerCase().includes(query)||entry.category.toLowerCase().includes(query)));
+      els.list.replaceChildren();els.count.textContent=visible.length+' item'+(visible.length===1?'':'s');
+      if(!visible.length){const empty=document.createElement('div');empty.className='empty-list';empty.textContent='No animations match your search.';els.list.append(empty);return;}
+      for(const entry of visible){
+        const card=document.createElement('button');card.type='button';card.className='animation-card';card.dataset.name=entry.name;card.setAttribute('role','option');card.setAttribute('aria-selected',String(entry===selected?.entry));
+        card.innerHTML='<span class="thumb"><canvas width="124" height="93" aria-hidden="true"></canvas></span><span class="card-copy"><span class="card-name"></span><span class="card-meta"></span></span>';
+        card.querySelector('.card-name').textContent=entry.name;card.querySelector('.card-meta').textContent=entry.frame_count+' frames · '+(entry.original_duration_ms/1000).toFixed(2)+' s';
+        card.addEventListener('click',()=>selectAnimation(entry));card.addEventListener('pointerenter',()=>startCardPreview(card,entry));card.addEventListener('pointerleave',()=>{if(activeHover&&activeHover.parentElement===card.querySelector('.thumb')){activeHover.remove();activeHover=null;}});card.addEventListener('focus',()=>startCardPreview(card,entry));card.addEventListener('blur',()=>{if(activeHover&&activeHover.parentElement===card.querySelector('.thumb')){activeHover.remove();activeHover=null;}});
+        els.list.append(card);observeThumb(card,entry);
+      }
+    }
+    function observeThumb(card,entry){
+      const paint=()=>getSheet(entry).then(image=>{const canvas=card.querySelector('canvas');if(!canvas)return;const c=canvas.getContext('2d');c.clearRect(0,0,124,93);c.drawImage(image,0,0,124,93,0,0,124,93);}).catch(()=>{});
+      if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries.some(item=>item.isIntersecting)){observer.disconnect();paint();}},{root:els.list,rootMargin:'80px'});observer.observe(card);}else paint();
+    }
+    function downloadUrl(url,filename){const anchor=document.createElement('a');anchor.href=url;anchor.download=filename;document.body.append(anchor);anchor.click();anchor.remove();}
+    function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);downloadUrl(url,filename);setTimeout(()=>URL.revokeObjectURL(url),3000);}
+    function selectedMetadata(){return {source:manifest.source,source_url:manifest.source_url,animation:selected.entry};}
+    function sanitize(value){return value.replace(/[^a-z0-9_-]+/gi,'-').replace(/^-|-$/g,'').toLowerCase();}
+    function crc32(bytes){if(!crc32.table){crc32.table=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);crc32.table[n]=c>>>0;}}let crc=0xffffffff;for(const byte of bytes)crc=crc32.table[(crc^byte)&255]^(crc>>>8);return (crc^0xffffffff)>>>0;}
+    function makeZip(files){
+      const encoder=new TextEncoder(),locals=[],centrals=[];let offset=0;
+      for(const file of files){const name=encoder.encode(file.name),data=file.data,crc=crc32(data);const local=new Uint8Array(30+name.length),lv=new DataView(local.buffer);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0,true);lv.setUint16(8,0,true);lv.setUint16(10,0,true);lv.setUint16(12,0,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);locals.push(local,data);
+        const central=new Uint8Array(46+name.length),cv=new DataView(central.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0,true);cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);central.set(name,46);centrals.push(central);offset+=local.length+data.length;}
+      const centralSize=centrals.reduce((sum,item)=>sum+item.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);return new Blob([...locals,...centrals,end],{type:'application/zip'});
+    }
+    async function exportFrames(){
+      if(!selected)return;setMessage('Preparing original frames…');
+      const entry=selected.entry,sheet=selected.sheet||await getSheet(entry),canvas=document.createElement('canvas');canvas.width=entry.frame_width;canvas.height=entry.frame_height;const frameCtx=canvas.getContext('2d'),files=[];
+      for(let i=0;i<entry.frame_count;i++){frameCtx.clearRect(0,0,canvas.width,canvas.height);frameCtx.drawImage(sheet,(i%entry.sheet_columns)*entry.frame_width,Math.floor(i/entry.sheet_columns)*entry.frame_height,entry.frame_width,entry.frame_height,0,0,entry.frame_width,entry.frame_height);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Browser could not export a frame.');files.push({name:sanitize(entry.name)+'-'+String(i+1).padStart(3,'0')+'.png',data:new Uint8Array(await blob.arrayBuffer())});}
+      files.push({name:'metadata.json',data:new TextEncoder().encode(JSON.stringify(selectedMetadata(),null,2))});downloadBlob(makeZip(files),sanitize(entry.name)+'-frames.zip');setMessage(entry.frame_count+' frames exported as ZIP.');
+    }
+    async function exportAsset(kind){
+      if(!selected)return;const entry=selected.entry;
+      if(kind==='webp'){downloadUrl(assetUrl('webp',entry.asset_filename),entry.asset_filename);setMessage(entry.name+' animated WebP downloaded.');}
+      else if(kind==='sheet'){downloadUrl(assetUrl('sheets',entry.sheet_filename),entry.sheet_filename);setMessage(entry.name+' sprite sheet downloaded.');}
+      else if(kind==='json'){downloadBlob(new Blob([JSON.stringify(selectedMetadata(),null,2)],{type:'application/json'}),sanitize(entry.name)+'-metadata.json');setMessage(entry.name+' metadata exported.');}
+      else if(kind==='frames'){try{await exportFrames();}catch(error){setMessage('Frame export failed: '+error.message);}}
+    }
+    function snippet(){const entry=selected.entry,path='/animations%20and%20assets/clippy/webp/'+entry.asset_filename;return '<img src="'+path+'" width="'+entry.frame_width+'" height="'+entry.frame_height+'" alt="Clippy '+entry.name+'" style="object-fit:contain">';}
+    async function copyText(value){try{await navigator.clipboard.writeText(value);setMessage('Copied to clipboard.');}catch{const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();setMessage('Copied to clipboard.');}}
+    document.querySelectorAll('[data-export]').forEach(button=>button.addEventListener('click',()=>exportAsset(button.dataset.export)));
+    document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',()=>{if(selected)copyText(button.dataset.copy==='name'?selected.entry.name:snippet());}));
+    document.querySelector('#play-button').addEventListener('click',()=>setPlaying(true));document.querySelector('#pause-button').addEventListener('click',()=>setPlaying(false));document.querySelector('#restart-button').addEventListener('click',()=>{if(!selected)return;frameIndex=0;frameElapsed=0;drawFrame();setPlaying(true);});
+    document.querySelector('#toolbar-play').addEventListener('click',()=>setPlaying(true));document.querySelector('#toolbar-pause').addEventListener('click',()=>setPlaying(false));document.querySelector('#toolbar-restart').addEventListener('click',()=>document.querySelector('#restart-button').click());document.querySelector('#menu-play').addEventListener('click',()=>setPlaying(true));document.querySelector('#menu-restart').addEventListener('click',()=>document.querySelector('#restart-button').click());
+    els.speed.addEventListener('change',()=>{speed=Number(els.speed.value);setMessage('Playback speed: '+speed+'×');});els.transparent.addEventListener('change',setBackground);els.checker.addEventListener('change',setBackground);document.querySelector('#menu-checker').addEventListener('click',()=>{els.checker.checked=!els.checker.checked;setBackground();});els.search.addEventListener('input',renderList);
+    const about=document.querySelector('#about-dialog');document.querySelector('#about-button').addEventListener('click',()=>about.showModal());document.querySelector('#dialog-close').addEventListener('click',()=>about.close());document.querySelector('#dialog-ok').addEventListener('click',()=>about.close());document.querySelectorAll('.menu').forEach(menu=>menu.addEventListener('toggle',()=>{if(menu.open)document.querySelectorAll('.menu').forEach(other=>{if(other!==menu)other.open=false;});}));
+    if(!manifest||animations.length!==25){els.name.textContent='Animation manifest unavailable';els.subtitle.textContent='Keep the manifest.js file beside the studio assets.';setMessage('Could not read the local animation manifest.');return;}
+    renderCategories();renderList();setBackground();selectAnimation(byName.get('Idle1_1'));
+  })();
+  </script>
+</body>
+</html>
