@@ -1,73 +1,60 @@
-# WAYFINDER: The Last Directory
+# WAYFINDER — The Last Directory
 
 **Some paths were never meant to be found.**
 
-An interactive, Windows NT 4.0-inspired 404 experience that turns getting lost on the internet into an exploration of a forgotten digital world.
+WAYFINDER is an experimental 404 experience that transforms a dead link into an interactive journey through a forgotten digital world.
 
-Instead of encountering an ordinary error page, visitors are greeted by an old computer workstation, complete with CRT effects, startup sounds, a retro desktop and a collection of familiar applications.
+Inspired by the aesthetics of 1990s operating systems, internet mysteries, and games built around environmental storytelling, WAYFINDER replaces the conventional error page with a simulated Windows NT 4.0 workstation.
 
-But this isn't just a nostalgia project. There's more to this computer than meets the eye.
+What initially appears to be an ordinary computer gradually becomes something worth investigating.
 
 ## Features
 
-- **Retro operating system:** A simulated Windows NT 4.0 desktop with classic windows, taskbar, start menu and desktop icons.
-- **CRT Experience:** Authentic-inspired screen interference, flickering, scanlines and synchronized startup audio.
-- **Interactive Applications:** Explore simulated desktop applications, including Paint, Notepad, Minesweeper, Gradius and Command Prompt.
-- **Interactive Storytelling:** Discover a fictional archive through documents, system logs and hidden details.
-- **URL Awareness:** A custom 404 experience that can interpret requested paths and help visitors find their way back.
-- **Hidden Discoveries:** Optional secrets and interactions for visitors willing to investigate.
-- **Persistent Progress:** Browser-based progress tracking for interactive discoveries.
+- **Retro Desktop:** A Windows NT 4.0-inspired interface with desktop icons, windows, taskbar and Start menu.
+- **CRT Simulation:** Screen interference, scanlines, flickering and vintage startup effects.
+- **Interactive Applications:** Explore a collection of simulated retro applications and games.
+- **Environmental Storytelling:** Discover an interconnected narrative through files, messages and hidden details.
+- **URL-Based Interactions:** Broken URLs become part of the experience rather than simply displaying an error.
+- **Hidden Secrets:** Optional discoveries, unusual interactions and puzzles reward curious visitors.
+- **Persistent Progress:** Discoveries and puzzle progress can be remembered between visits.
 
-## The Idea
+## The Concept
 
-The project explores a simple question:
+What if a broken URL wasn't simply a dead end?
 
-**What if getting lost on a website felt like discovering something that was never supposed to be found?**
+What if it led somewhere unexpected?
 
-Inspired by retro operating systems, internet mysteries, immersive games and environmental storytelling, WAYFINDER aims to make the 404 page an experience in itself.
+WAYFINDER explores the idea of turning an ordinary web error into a small interactive mystery. Visitors are encouraged to explore, experiment and pay attention to details.
 
-There are things to discover. Not everything is immediately obvious.
+Not everything is immediately obvious.
 
-## Technology
+## Built With
 
 - HTML5
 - CSS3
-- JavaScript
+- Vanilla JavaScript
 - Browser Storage APIs
-- Groq API integration (optional, where securely configured)
 
 ## Running Locally
 
-Clone the repository:
+No Python server, package installation or build process is required for a basic preview.
 
-```bash
-git clone YOUR_REPOSITORY_URL
-cd YOUR_PROJECT_DIRECTORY
-```
+1. Download or clone the repository.
+2. Open the project's HTML file directly in your browser.
+3. Explore the experience.
 
-Serve the project using a local web server rather than opening the HTML file directly.
+The custom 404 experience is intended to be served through the website's 404 configuration. Some URL-dependent functionality requires testing through the deployed website rather than opening the HTML file directly.
 
-For a simple static server with Python:
+## Deployment
 
-```bash
-python -m http.server 8000
-```
+The project is designed to work as a custom 404 page on a static website.
 
-Open:
+For GitHub Pages:
 
-```text
-http://localhost:8000
-```
-
-For deployment, configure your hosting provider to use the custom `404.html` page and preserve the originally requested URL.
-
-## Security
-
-Never commit API keys or other credentials to the repository. Any optional AI integration should use a secure server-side endpoint.
-
-## A Note
-
-This project was built for a hackathon, with the goal of experimenting with unconventional web experiences, interactive storytelling and creative uses of error handling.
+1. Place `404.html` in the root of the publishing source.
+2. Ensure its required assets are also included.
+3. Enable GitHub Pages in repository settings.
+4. Visit a URL that does not exist on your website to trigger the custom error page.
 
 **You weren't supposed to end up here.**
 
