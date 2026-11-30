@@ -4,6 +4,17 @@
       "source": "/",
       "destination": "/home",
       "permanent": false
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/home",
+      "permanent": false
     }
+  ],
+  "rewrites": [
+    { "source": "/rooms/03", "destination": "/404.html" },
+    { "source": "/rooms/01", "destination": "/404.html" },
+    { "source": "/rooms/04", "destination": "/404.html" },
+    { "source": "/rooms/02", "destination": "/404.html" }
   ]
 }

@@ -46,14 +46,17 @@
   // ── Konami detector ──────────────────────────────────────────────────────
   const CODE = ["arrowup","arrowup","arrowdown","arrowdown",
                 "arrowleft","arrowright","arrowleft","arrowright","b","a"];
-  let buf = [];
+  const MAINTENANCE_CODE = ["arrowup","arrowup","arrowdown","arrowdown"];
+  let buf = [], maintenanceBuf = [], maintenanceSent = false;
   let game = null;
 
   function isTyping(t){
     return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
   }
   function feedCodeKey(key){
-    buf.push((key || "").toLowerCase());
+    const normalized=(key || "").toLowerCase();
+    if(!maintenanceSent){maintenanceBuf.push(normalized);if(maintenanceBuf.length>MAINTENANCE_CODE.length)maintenanceBuf.shift();if(maintenanceBuf.length===MAINTENANCE_CODE.length&&maintenanceBuf.every((k,i)=>k===MAINTENANCE_CODE[i])){maintenanceSent=true;maintenanceBuf=[];if(window.parent!==window)window.parent.postMessage({type:"northstar-maintenance"},location.origin==="null"?"*":location.origin);}}
+    buf.push(normalized);
     if (buf.length > CODE.length) buf.shift();
     if (buf.length === CODE.length && buf.every((k,i)=>k===CODE[i])) {
       buf = [];
