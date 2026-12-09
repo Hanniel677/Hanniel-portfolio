@@ -4,5 +4,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 6em;
+  font-size: 5em;
+  flex-direction: column;
+  background-color: darkslategray;
 }
